@@ -28,11 +28,11 @@ const RightSidebar = ({selectedUser}) => {
           ))}
         </div>
       </div>
-      <div>
-        <button className='absolute bottom-5 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-purple-400 to-violet-600 text-white border-none text-sm font-light py-2 px-20 rounded-full cursor-pointer'>
-          Logout
-      </button>
-      </div>
+     <div className="sticky bottom-0 bg-[#8185B2]/10 py-4 flex justify-center">
+  <button className="bg-gradient-to-r from-purple-400 to-violet-600 text-white text-sm font-light py-2 px-20 rounded-full cursor-pointer">
+    Logout
+  </button>
+</div>
 
       
     </div>
