@@ -7,6 +7,7 @@ import{io} from "socket.io-client";
 
 
 const backendUrl=import.meta.env.VITE_BACKEND_URL;
+console.log("Backend URL:", backendUrl);
 axios.defaults.baseURL=backendUrl;
 
 export const AuthContext=createContext();
@@ -68,13 +69,15 @@ const logout=async()=>{
 
 const updateProfile=async(body)=>{
  try{
-  const {data}=await axios.put("/api//aut")
-
+  const {data}=await axios.put("/api/auth/update-profile",body);
+  if(data.success){
+    setAuthUser(data.userData);
+    toast.success("profile updated successfully")
+  }
  }
  catch(error){
-
+  toast.error(error.message)
  }
-
 }
 
 
@@ -108,7 +111,10 @@ useEffect(()=>{
    axios,
    authUser,
    onlineUsers,
-   socket
+   socket,
+   login,
+   updateProfile,
+   logout,
  }
   return(
    <AuthContext.Provider value={value}>

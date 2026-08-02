@@ -55,10 +55,6 @@ const ChatContainer = ({selectedUser,setSelectedUser}) => {
         <img src={assets.send_button} alt="" className="w-7 cursor-pointer"></img>
 
       </div>
-
-
-
-
     </div>
   ):(
     <div className='flex flex-col items-center justify-center gap-2 text-gray-500 bg-white/10 max-md:hidden'>

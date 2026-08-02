@@ -5,53 +5,38 @@ import http from "http";
 import { connectDB } from "./lib/db.js";
 import userRouter from "./routes/userRoutes.js";
 import messageRouter from "./routes/messageRoutes.js";
-import { Server } from "socket.io";
+import { initSocket } from "./lib/socket.js";
 
 //create Express app and HTTP server
-const app=express();
-const server=http.createServer(app)
+const app = express();
+const server = http.createServer(app);
 
 //initialize socket.io
-export const io=new Server(server,{
- cors:{
-  origin:"*",
-
- }
-})
-
-//store online users
-export const userSocketMap={};//{userId:socketId}
-
-//socket.io connection handler
-io.on("connection",(socket)=>{
- const userId=socket.handshake.query.userId;
- console.log("user connected with id:",userId);
- if(userId){
-  userSocketMap[userId]=socket.id;
- }
-//Emit online users to all connected clients
- io.emit("getOnlineUsers",Object.keys(userSocketMap));
-
- socket.on("disconnect",()=>{
-  console.log("user disconnected with id:",userId);
-  delete userSocketMap[userId];
-  io.emit("getOnlineUsers",Object.keys(userSocketMap));
- });
-});
+initSocket(server);
 
 //Middleware setup
-app.use(express.json({limit:"4mb"}))
+app.use(express.json({ limit: "4mb" }));
 app.use(cors());
 
 //Routes setup
-app.use("/api/status",(req,res)=>res.send("Server is live"));
-app.use('/api/auth',userRouter);
-app.use("/api/message",messageRouter);
+app.use("/api/status", (req, res) => res.send("Server is live"));
+app.use('/api/auth', userRouter);
+app.use("/api/message", messageRouter);
 
 //connect to mongoDB
 await connectDB();
 
-const PORT=process.env.PORT || 5000;
-server.listen(PORT,()=>console.log("server is running on PORT:"+PORT));
+const PORT = process.env.PORT || 5000;
+
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use. Please stop the process using that port or set a different PORT.`);
+  } else {
+    console.error("Server error:", error);
+  }
+  process.exit(1);
+});
+
+server.listen(PORT, () => console.log("server is running on PORT:" + PORT));
 
 

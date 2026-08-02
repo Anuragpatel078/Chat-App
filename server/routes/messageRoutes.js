@@ -4,11 +4,10 @@ import { getMessages, getUsersForSidebar, markMessageAsSeen ,SendMessage} from "
 
 const messageRouter=express.Router();
 
-messageRouter.get("/users",protectRoute,getUsersForSidebar);
-messageRouter.get("/:id",protectRoute,getMessages);
-messageRouter.put("mark/:id",protectRoute,markMessageAsSeen);
-messageRouter.post("/send/:id",protectRoute,SendMessage);
-
+messageRouter.get("/users", protectRoute, getUsersForSidebar);
+messageRouter.get("/:id", protectRoute, getMessages);
+messageRouter.put("/mark/:id", protectRoute, markMessageAsSeen);
+messageRouter.post("/send/:id", protectRoute, SendMessage);
 
 export default messageRouter;
 

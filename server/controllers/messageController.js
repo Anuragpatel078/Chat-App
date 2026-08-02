@@ -5,29 +5,28 @@
 import Message from "../models/Message.js";
 import User from "../models/User.js";
 import cloudinary from "../lib/cloudinary.js";
-import {io,userSocketMap} from "../server.js"
+import { io, userSocketMap } from "../lib/socket.js";
 
-export const getUsersForSidebar=async(req,res)=>{
- try{
-  const userId=req.user._id;
-  const filteredUsers=await User.find({_id:{$ne:userId}}).select("-password");
+export const getUsersForSidebar = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const filteredUsers = await User.find({ _id: { $ne: userId } }).select("-password");
 
-  //count number of message not seen
-  const unseenMessage={}
-  const promises=filteredUsers.map(async(user)=>{
-   const message=await Message.find({senderId:user._id,receiverId:userId,seen:false})
-   if(message.length>0){
-    unseenMessage[user._id]=message.length;
-   }
-  })
-  await Promise.all(promises);
-  res.json({success:true,users:filteredUsers,unseenMessage})
- }
- catch(error){
-  console.log(error.message)
-  res.json({success:false,users:filteredUsers,unseenMessage})
- }
-}
+    // count number of unseen messages
+    const unseenMessage = {};
+    const promises = filteredUsers.map(async (user) => {
+      const messages = await Message.find({ senderId: user._id, receiverId: userId, seen: false });
+      if (messages.length > 0) {
+        unseenMessage[user._id] = messages.length;
+      }
+    });
+    await Promise.all(promises);
+    res.json({ success: true, users: filteredUsers, unseenMessage });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ success: false, message: error.message, users: [], unseenMessage: {} });
+  }
+};
 //get all message for selected user
 export const getMessages=async(req,res)=>{
 try{
