@@ -70,8 +70,9 @@ const logout=async()=>{
 const updateProfile=async(body)=>{
  try{
   const {data}=await axios.put("/api/auth/update-profile",body);
+     
   if(data.success){
-    setAuthUser(data.userData);
+    setAuthUser(data.user);
     toast.success("profile updated successfully")
   }
  }
