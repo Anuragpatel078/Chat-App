@@ -68,23 +68,33 @@ export const checkAuth=(req,res)=>{
 
 //controller to update user profile details
 
-export const updateProfile=async(req,res)=>{
- try{
-  const {profilePic,bio,fullName}=req.body;
-  const userId=req.user._id
-  let updatedUser;
+export const updateProfile = async (req, res) => {
+  try {
+    const { profilePic, bio, fullName } = req.body;
+    const userId = req.user._id;
+    const updateFields = {};
 
-  if(!profilePic){
-   updatedUser=await User.findByIdAndUpdate(userId,{bio,fullName},{new:true})
-  }
-  else{
-   const upload =await cloudinary.uploader.upload(profilePic);
+    if (fullName !== undefined) updateFields.fullName = fullName;
+    if (bio !== undefined) updateFields.bio = bio;
 
-   updatedUser=await User.findByIdAndUpdate(userId,{profilePic:upload.secure_url,bio,fullName},{new:true});
+    if (profilePic) {
+      if (typeof profilePic === "string" && profilePic.startsWith("data:")) {
+        const upload = await cloudinary.uploader.upload(profilePic, {
+          folder: "profile_pictures",
+        });
+        updateFields.profilePic = upload.secure_url;
+      } else {
+        updateFields.profilePic = profilePic;
+      }
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(userId, updateFields, {
+      new: true,
+      runValidators: true,
+    });
+
+    res.json({ success: true, user: updatedUser });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
-  res.json({success:true,user:updatedUser})
- }
- catch(error){
-   res.json({success:false,message:error.message})
- }
-}
+};
