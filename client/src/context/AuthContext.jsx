@@ -51,12 +51,17 @@ export const AuthProvider = ({ children }) => {
       if (data.success) {
         setAuthUser(data.userData)
         setToken(data.token)
-        localStorage.setItem("token", data.token)
+        localStorage.setItem('token', data.token)
+        axios.defaults.headers.common['token'] = data.token
         connectSocket(data.userData)
         toast.success(data.message)
+        return true
       }
+      toast.error(data.message)
+      return false
     } catch (error) {
       toast.error(error.message)
+      return false
     }
   }
 

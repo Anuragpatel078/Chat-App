@@ -22,7 +22,7 @@ app.use(cors());
 //Routes setup
 app.use("/api/status", (req, res) => res.send("Server is live"));
 app.use('/api/auth', userRouter);
-app.use("/api/message", messageRouter);
+app.use("/api/messages", messageRouter);
 
 //connect to mongoDB
 await connectDB();
