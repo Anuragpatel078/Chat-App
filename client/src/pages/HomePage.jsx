@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import RightSidebar from '../components/RightSidebar'
 import ChatContainer from '../components/ChatContainer'
 import Sidebar from '../components/Sidebar'

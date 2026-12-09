@@ -3,10 +3,18 @@ import mongoose from "mongoose"
 //function to connect to the mongodb database
 export const connectDB=async ()=>{
  try{
+  const mongoUri = process.env.MONGODB_URI?.trim()
+  if (!mongoUri) {
+   throw new Error("MONGODB_URI is not configured")
+  }
+  if (!/^mongodb(\+srv)?:\/\//.test(mongoUri)) {
+   throw new Error("MONGODB_URI must start with mongodb:// or mongodb+srv://")
+  }
+
   mongoose.connection.on("connected",()=>console.log("database Connected"))
-  await mongoose.connect(`${process.env.MONGODB_URI}/chat-app`)
+  await mongoose.connect(mongoUri)
  }
  catch(error){
-  console.log(error);
+  console.error(`Database connection failed: ${error.message}`)
  }
 }

@@ -1,5 +1,5 @@
-import React { useContext, useState, useEffect } from 'react'
-import assets, { imagesDummyData } from '../assets/assets'
+import { useContext } from 'react'
+import assets from '../assets/assets'
 import { ChatContext } from '../context/ChatContext'
 import { AuthContext } from '../context/AuthContext'
 
@@ -7,15 +7,9 @@ const RightSidebar = () => {
 
   const { selectedUser, messages } = useContext(ChatContext)
   const { logout, onlineUsers } = useContext(AuthContext)
-  const [msgImages, setMsgImages] = useState([])
-
-  //get all the image from the message and set them to state
-
-  useEffect(() => {
-    setMsgImages(
-      messages.filter((msg) => msg.image).map((msg) => msg.image)
-    )
-  }, [messages])
+  const msgImages = messages
+    .filter((msg) => msg.image)
+    .map((msg) => msg.image)
   return selectedUser && (
     <div className={`bg-[#8185B2]/10 text-white w-full relative overflow-y-scroll 
     ${selectedUser?"max-md:hidden":""}`}>

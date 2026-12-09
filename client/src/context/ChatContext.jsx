@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import axios from "axios";
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { AuthContext } from "./AuthContext.jsx";
 
@@ -14,7 +14,7 @@ export const ChatProvider = ({ children }) => {
   const { socket, axios } = useContext(AuthContext);
 
   // Get all users for sidebar
-  const getUsers = async () => {
+  const getUsers = useCallback(async () => {
     try {
       const { data } = await axios.get("/api/messages/users");
 
@@ -25,10 +25,10 @@ export const ChatProvider = ({ children }) => {
     } catch (error) {
       toast.error(error.message);
     }
-  };
+  }, [axios]);
 
   // Get messages for selected user
-  const getMessages = async (userId) => {
+  const getMessages = useCallback(async (userId) => {
     try {
       const { data } = await axios.get(`/api/messages/${userId}`);
 
@@ -38,7 +38,7 @@ export const ChatProvider = ({ children }) => {
     } catch (error) {
       toast.error(error.message);
     }
-  };
+  }, [axios]);
 
   // Send message
   const sendMessage = async (messageData) => {
@@ -62,7 +62,7 @@ export const ChatProvider = ({ children }) => {
   };
 
   // Subscribe to new messages
-  const subscribeToMessages = () => {
+  const subscribeToMessages = useCallback(() => {
     if (!socket) return;
 
     socket.on("newMessage", (newMessage) => {
@@ -87,14 +87,14 @@ export const ChatProvider = ({ children }) => {
         }));
       }
     });
-  };
+  }, [socket, selectedUser, axios]);
 
   // Unsubscribe from messages
-  const unsubscribeFromMessages = () => {
+  const unsubscribeFromMessages = useCallback(() => {
     if (socket) {
       socket.off("newMessage");
     }
-  };
+  }, [socket]);
 
   useEffect(() => {
     subscribeToMessages();
@@ -102,7 +102,7 @@ export const ChatProvider = ({ children }) => {
     return () => {
       unsubscribeFromMessages();
     };
-  }, [socket, selectedUser]);
+  }, [subscribeToMessages, unsubscribeFromMessages]);
 
   const value = {
     messages,
